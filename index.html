@@ -207,7 +207,7 @@ function openPage2(order) {
         } else {
             callBtn.style.display = 'none';
         }
-        const yandexUrl = 'https://yandex\x2eby/maps/?mode=routes&rtext=~' + encodeURIComponent('Могилев, ' + order.place) + '&rtt=auto';
+        const yandexUrl = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + order.place);
         const osmUrl = 'https://www\x2eopenstreetmap\x2eorg/export/embed.html?bbox=30.20,53.83,30.45,53.95&layer=mapnik';
         document.getElementById('mapFrame').src = osmUrl;
         window.open(yandexUrl, '_blank');
