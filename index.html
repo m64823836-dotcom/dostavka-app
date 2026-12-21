@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Маршрут и Касса</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -78,40 +77,16 @@
     <div class="stat"><span>Осталось</span><strong id="sLeft">0 шт</strong></div>
 </div>
 <script>
-    const DB_URL = "https://vn-reserve-default-rtdb\x2efirebaseio\x2ecom/orders.json";
-    let orders = [];
-    const YASEN_COORDS = { lat: 53.8768, lon: 30.3121 };
+    var orders = JSON.parse(localStorage.getItem('shop_orders') || '[]');
+    var YASEN_COORDS = { lat: 53.8768, lon: 30.3121 };
     document.getElementById('fDate').value = new Date().toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit'});
 
-    async function loadOrders() {
-        try {
-            const res = await fetch(DB_URL + '?t=' + Date.now());
-            const data = await res.json();
-            orders = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
-            renderOrders();
-        } catch (e) { console.error(e); }
-    }
-
-    async function syncOrders() {
-        renderOrders();
-        try {
-            await fetch(DB_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orders)
-            });
-        } catch (e) { alert('Ошибка связи с базой!'); }
-    }
-
-    setInterval(loadOrders, 4000);
-    loadOrders();
-
     function parseText() {
-        const text = document.getElementById('rawText').value;
+        var text = document.getElementById('rawText').value;
         if (!text.trim()) return;
-        const lines = text.split('\n');
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i], l = line.toLowerCase(), val = line.split(':').slice(1).join(':').trim();
+        var lines = text.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i], l = line.toLowerCase(), val = line.split(':').slice(1).join(':').trim();
             if (l.indexOf('товар') !== -1) document.getElementById('fItem').value = val;
             if (l.indexOf('место') !== -1 || l.indexOf('адрес') !== -1) document.getElementById('fPlace').value = val;
             if (l.indexOf('время') !== -1) document.getElementById('fTime').value = val;
@@ -121,12 +96,12 @@
             if (l.indexOf('дата') !== -1) document.getElementById('fDate').value = val;
             if (l.indexOf('номер') !== -1 || l.indexOf('тел') !== -1) document.getElementById('fPhone').value = val;
         }
-        const m = text.match(/(\+375|80)\s*\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
+        var m = text.match(/(\+375|80)\s*\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
         if (m && !document.getElementById('fPhone').value) document.getElementById('fPhone').value = m[0];
     }
 
     function addOrder() {
-        const place = document.getElementById('fPlace').value.trim();
+        var place = document.getElementById('fPlace').value.trim();
         if (!place) return alert('Укажи хотя бы Место (адрес)!');
         orders.push({
             id: Date.now(),
@@ -139,74 +114,67 @@
             dist: null,
             status: 'pending'
         });
-        syncOrders();
-        ['rawText','fItem','fPlace','fTime','fSum','fPhone'].forEach(id => document.getElementById(id).value = '');
+        saveAndRender();
+        ['rawText','fItem','fPlace','fTime','fSum','fPhone'].forEach(function(id) { document.getElementById(id).value = ''; });
     }
 
-    async function fetchCoords(addr) {
-        let q = addr.toLowerCase()
-            .replace(/могил[её]в[,]?\s*/g, '')
-            .replace(/торговый центр|тц|ул\.|улица|пер\.|переулок|пр-т|проспект/g, '')
-            .trim();
-        try {
-            const url = 'https://nominatim\x2eopenstreetmap\x2eorg/search?format=json&limit=1&viewbox=30.15,53.98,30.50,53.80&bounded=1&q=' + encodeURIComponent('Могилев, ' + q);
-            const res = await fetch(url);
-            const data = await res.json();
-            if (data && data.length > 0) {
-                return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+    function fetchCoords(addr) {
+        var q = addr.toLowerCase().replace('торговый центр', '').replace('тц', '').trim();
+        var url = 'https://' + 'nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent('Могилев, ' + q);
+        return fetch(url).then(function(r) { return r.json(); }).then(function(d) {
+            if (d && d.length > 0) {
+                return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon) };
             }
-        } catch (e) {}
-        return null;
+            return null;
+        }).catch(function() { return null; });
     }
 
     function calcKm(c1, c2) {
         if (!c1 || !c2) return 9999;
-        const R = 6371, dLat = (c2.lat - c1.lat) * Math.PI / 180, dLon = (c2.lon - c1.lon) * Math.PI / 180;
-        const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(c1.lat*Math.PI/180)*Math.cos(c2.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+        var R = 6371, dLat = (c2.lat - c1.lat) * Math.PI / 180, dLon = (c2.lon - c1.lon) * Math.PI / 180;
+        var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(c1.lat*Math.PI/180)*Math.cos(c2.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
         return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 10) / 10;
     }
 
     function sortNearest() {
         if (orders.length < 2) return alert('Добавь хотя бы 2 заказа для сортировки!');
-        const btn = document.getElementById('btnNear');
-        const oldText = btn.textContent;
+        var btn = document.getElementById('btnNear');
+        var oldText = btn.textContent;
         btn.textContent = '⏳ Считаю от Ясеня...';
 
-        Promise.all(orders.map(o => fetchCoords(o.place).then(c => {
-            o.dist = c ? calcKm(YASEN_COORDS, c) : null;
-        }))).then(() => {
-            orders.sort((a, b) => ((a.dist !== null) ? a.dist : 9999) - ((b.dist !== null) ? b.dist : 9999));
+        var tasks = orders.map(function(o) {
+            return fetchCoords(o.place).then(function(c) {
+                o.dist = c ? calcKm(YASEN_COORDS, c) : null;
+            });
+        });
+
+        Promise.all(tasks).then(function() {
+            orders.sort(function(a, b) {
+                var da = (a.dist !== null) ? a.dist : 9999;
+                var db = (b.dist !== null) ? b.dist : 9999;
+                return da - db;
+            });
             btn.textContent = oldText;
-            syncOrders();
+            saveAndRender();
         });
     }
 
     function setStatus(id, st) {
-        for (let i = 0; i < orders.length; i++) {
-            if (orders[i].id === id) {
-                orders[i].status = (orders[i].status === st) ? 'pending' : st;
-                break;
-            }
+        for (var i = 0; i < orders.length; i++) {
+            if (orders[i].id === id) { orders[i].status = (orders[i].status === st) ? 'pending' : st; break; }
         }
-        syncOrders();
+        saveAndRender();
     }
 
-    function delOrder(id) {
-        orders = orders.filter(x => x.id !== id);
-        syncOrders();
-    }
+    function delOrder(id) { orders = orders.filter(function(x) { return x.id !== id; }); saveAndRender(); }
 
-    function clearAll() {
-        if (confirm('Очистить весь список заказов за смену?')) {
-            orders = [];
-            syncOrders();
-        }
-    }
+    function clearAll() { if (confirm('Очистить весь список заказов за смену?')) { orders = []; saveAndRender(); } }
 
-    function renderOrders() {
-        const list = document.getElementById('ordersList');
+    function saveAndRender() {
+        localStorage.setItem('shop_orders', JSON.stringify(orders));
+        var list = document.getElementById('ordersList');
         list.innerHTML = '';
-        let cash = 0, erip = 0, left = 0;
+        var cash = 0, erip = 0, left = 0;
 
         for (let i = 0; i < orders.length; i++) {
             let o = orders[i];
@@ -214,38 +182,37 @@
             else if (o.status === 'erip') erip += o.sum;
             else if (o.status === 'pending') left++;
 
-            const card = document.createElement('div');
+            var card = document.createElement('div');
             card.className = 'order-item' + (o.status === 'cash' ? ' done-cash' : o.status === 'erip' ? ' done-erip' : o.status === 'cancel' ? ' canceled' : '');
 
-            const distTag = (o.dist !== null && o.dist < 9000) ? ' <small style="color:#888;font-weight:normal;">(~' + o.dist + ' км)</small>' : '';
-            const top = document.createElement('div');
+            var distTag = (o.dist !== null && o.dist < 9000) ? ' <small style="color:#888;font-weight:normal;">(~' + o.dist + ' км)</small>' : '';
+            var top = document.createElement('div');
             top.className = 'order-top';
             top.innerHTML = '<span>#' + (i + 1) + ' • ' + o.place + distTag + '</span><span style="color:#ffcc00;">' + o.sum + ' BYN</span>';
 
-            const meta = document.createElement('div');
+            var meta = document.createElement('div');
             meta.className = 'order-meta';
-            const cleanPlace = o.place.replace(/могил[её]в[,]?\s*/gi, '').trim();
-            const navUrl = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + cleanPlace);
-            const callHtml = o.phone ? '<a class="btn-call" href="tel:' + o.phone.replace(/[^+\d]/g, '') + '">📞 Позвонить: ' + o.phone + '</a>' : '';
+            var navUrl = 'https://' + 'yandex.by/maps/?text=' + encodeURIComponent('Могилев, ' + o.place);
+            var callHtml = o.phone ? '<a class="btn-call" href="tel:' + o.phone.replace(/[^+\d]/g, '') + '">📞 Позвонить: ' + o.phone + '</a>' : '';
 
             meta.innerHTML = '<div style="font-weight:bold;color:#fff;font-size:15px;">📦 ' + o.item + '</div>' +
                              '<div>⏰ Время: <b>' + o.time + '</b> | 📅 Дата: ' + o.date + '</div>' +
                              '<a class="btn-nav" href="' + navUrl + '" target="_blank">🧭 Открыть в Яндекс Картах</a>' +
                              callHtml;
 
-            const actions = document.createElement('div');
+            var actions = document.createElement('div');
             actions.className = 'order-actions';
-            [{t:'💵 Нал',c:'act-cash',s:'cash'},{t:'💳 ЕРИП',c:'act-erip',s:'erip'},{t:'❌ Отмена',c:'act-cancel',s:'cancel'}].forEach(b => {
-                const btn = document.createElement('button');
+            [{t:'💵 Нал',c:'act-cash',s:'cash'},{t:'💳 ЕРИП',c:'act-erip',s:'erip'},{t:'❌ Отмена',c:'act-cancel',s:'cancel'}].forEach(function(b) {
+                var btn = document.createElement('button');
                 btn.className = 'act-btn ' + b.c;
                 btn.textContent = b.t;
-                btn.onclick = () => setStatus(o.id, b.s);
+                btn.onclick = function() { setStatus(o.id, b.s); };
                 actions.appendChild(btn);
             });
-            const delBtn = document.createElement('button');
+            var delBtn = document.createElement('button');
             delBtn.className = 'act-btn act-del';
             delBtn.textContent = '🗑';
-            delBtn.onclick = () => delOrder(o.id);
+            delBtn.onclick = function() { delOrder(o.id); };
             actions.appendChild(delBtn);
 
             card.appendChild(top); card.appendChild(meta); card.appendChild(actions);
@@ -256,6 +223,8 @@
         document.getElementById('sTotal').textContent = Math.round((cash + erip) * 100) / 100 + ' BYN';
         document.getElementById('sLeft').textContent = left + ' шт';
     }
+
+    saveAndRender();
 </script>
 </body>
 </html>
