@@ -195,8 +195,7 @@
             syncOrders();
         });
     }
-
-    function openPage2(order) {
+function openPage2(order) {
         activeOrderId = order.id;
         document.getElementById('dpItem').textContent = '📦 ' + order.item;
         document.getElementById('dpSum').textContent = order.sum + ' BYN';
@@ -208,13 +207,14 @@
         } else {
             callBtn.style.display = 'none';
         }
-        const mapUrl = 'https://' + 'yandex.by/maps/?mode=routes&rtext=~' + encodeURIComponent('Могилев, ' + order.place) + '&rtt=auto';
-        document.getElementById('mapFrame').src = mapUrl;
+        const yandexUrl = 'https://yandex\x2eby/maps/?mode=routes&rtext=~' + encodeURIComponent('Могилев, ' + order.place) + '&rtt=auto';
+        const osmUrl = 'https://www\x2eopenstreetmap\x2eorg/export/embed.html?bbox=30.20,53.83,30.45,53.95&layer=mapnik';
+        document.getElementById('mapFrame').src = osmUrl;
+        window.open(yandexUrl, '_blank');
         document.getElementById('page1').style.display = 'none';
         document.getElementById('page2').style.display = 'flex';
     }
-
-    function closePage2() {
+        function closePage2() {
         document.getElementById('page2').style.display = 'none';
         document.getElementById('page1').style.display = 'block';
         document.getElementById('mapFrame').src = 'about:blank';
@@ -267,4 +267,4 @@
     }
 </script>
 </body>
-</html> 
+</html>
