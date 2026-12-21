@@ -6,11 +6,11 @@
     <title>Маршрут и Касса</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { margin: 0; padding: 0; background: #121212; color: #f5f5f5; }
+        body { margin: 0; padding: 0; background: #121212; color: #f5f5f5; padding-bottom: 90px; }
         header { background: #1e1e1e; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; }
         header h1 { margin: 0; font-size: 18px; font-weight: 700; color: #ffcc00; }
         .btn-icon { background: #2c2c2c; border: 1px solid #444; color: #ff5252; padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
-        .container { padding: 14px; max-width: 600px; margin: 0 auto; padding-bottom: 90px; }
+        .container { padding: 14px; max-width: 600px; margin: 0 auto; }
         .card { background: #1e1e1e; border-radius: 12px; padding: 14px; margin-bottom: 14px; border: 1px solid #2e2e2e; }
         .card h3 { margin: 0 0 10px 0; font-size: 15px; color: #bbb; }
         textarea, input { width: 100%; background: #2a2a2a; border: 1px solid #3d3d3d; color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
@@ -20,12 +20,20 @@
         .btn-primary { background: #ffcc00; color: #000; }
         .btn-secondary { background: #333; color: #fff; margin-bottom: 10px; }
         .btn-sort { background: #2c2c2c; border: 1px solid #ffcc00; color: #ffcc00; font-size: 14px; margin-bottom: 14px; }
-        .order-item { background: #1e1e1e; border-radius: 12px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #ffcc00; cursor: pointer; }
-        .order-item.done-cash { border-left-color: #00c853; opacity: 0.65; }
-        .order-item.done-erip { border-left-color: #2979ff; opacity: 0.65; }
-        .order-item.canceled { border-left-color: #ff1744; opacity: 0.5; }
+        .order-item { background: #1e1e1e; border-radius: 12px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #ffcc00; }
+        .order-item.done-cash { border-left-color: #00c853; opacity: 0.7; }
+        .order-item.done-erip { border-left-color: #2979ff; opacity: 0.7; }
+        .order-item.canceled { border-left-color: #ff1744; opacity: 0.55; }
         .order-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; margin-bottom: 6px; }
-        .order-meta { font-size: 14px; color: #bbb; line-height: 1.5; }
+        .order-meta { font-size: 14px; color: #bbb; line-height: 1.5; margin-bottom: 10px; }
+        .btn-nav { display: block; width: 100%; background: #2979ff; color: #fff; text-align: center; padding: 11px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; margin: 8px 0; }
+        .btn-call { display: block; width: 100%; background: #00a142; color: #fff; text-align: center; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+        .order-actions { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; }
+        .act-btn { padding: 9px 4px; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+        .act-cash { background: #00a142; }
+        .act-erip { background: #1c54b2; }
+        .act-cancel { background: #c62828; }
+        .act-del { background: #333; padding: 9px 10px; }
         .cashbar { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; border-top: 1px solid #333; padding: 10px 14px; display: flex; justify-content: space-around; z-index: 100; }
         .stat { text-align: center; }
         .stat span { display: block; font-size: 11px; color: #888; }
@@ -33,112 +41,52 @@
         .c-cash { color: #00e676; }
         .c-erip { color: #448aff; }
         .c-total { color: #ffcc00; }
-
-        #page2 { display: none; position: fixed; inset: 0; background: #121212; z-index: 999; flex-direction: column; }
-        #mapFrame { width: 100%; height: 74%; border: none; background: #222; }
-        #bottomDriverPanel { height: 26%; background: #181818; border-top: 2px solid #ffcc00; padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; }
-        .dp-header { display: flex; justify-content: space-between; align-items: center; }
-        .dp-item { font-size: 16px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68%; }
-        .dp-sum { font-size: 18px; font-weight: 900; color: #ffcc00; }
-        .dp-call { display: block; width: 100%; background: #00a142; color: #fff; text-align: center; padding: 11px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 15px; }
-        .dp-actions { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; }
-        .act-btn { padding: 10px 4px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; }
-        .act-cash { background: #00a142; }
-        .act-erip { background: #1c54b2; }
-        .act-cancel { background: #c62828; }
-        .act-back { background: #333; padding: 10px 12px; }
     </style>
 </head>
 <body>
-
-<div id="page1">
-    <header>
-        <h1>📦 Маршрут и Касса</h1>
-        <button class="btn-icon" onclick="clearAll()">🗑 Сброс смены</button>
-    </header>
-    <div class="container">
-        <div class="card">
-            <h3>📋 Быстрая вставка заказа</h3>
-            <textarea id="rawText" rows="3" placeholder="Вставь сообщение от клиента сюда..."></textarea>
-            <button class="btn btn-secondary" onclick="parseText()">✨ Распознать по полям</button>
-            <input type="text" id="fItem" placeholder="Товар (например: Картридж 0.6)">
-            <input type="text" id="fPlace" placeholder="Место (например: Атриум или Грин)">
-            <div class="grid-2">
-                <input type="text" id="fTime" placeholder="Время (напр. 17:00)">
-                <input type="number" step="0.01" id="fSum" placeholder="Сумма (BYN)">
-            </div>
-            <div class="grid-2">
-                <input type="text" id="fDate" placeholder="Дата">
-                <input type="tel" id="fPhone" placeholder="Номер (+375...)">
-            </div>
-            <button class="btn btn-primary" onclick="addOrder()">➕ Добавить в маршрут</button>
+<header>
+    <h1>📦 Маршрут и Касса</h1>
+    <button class="btn-icon" onclick="clearAll()">🗑 Сброс смены</button>
+</header>
+<div class="container">
+    <div class="card">
+        <h3>📋 Быстрая вставка заказа</h3>
+        <textarea id="rawText" rows="3" placeholder="Вставь сообщение от клиента сюда (Товар, Место, Время, Сумма, Дата, Номер)..."></textarea>
+        <button class="btn btn-secondary" onclick="parseText()">✨ Распознать по полям</button>
+        <input type="text" id="fItem" placeholder="Товар (например: Картридж 0.6)">
+        <input type="text" id="fPlace" placeholder="Место (например: Атриум или Грин)">
+        <div class="grid-2">
+            <input type="text" id="fTime" placeholder="Время (напр. 17:00)">
+            <input type="number" step="0.01" id="fSum" placeholder="Сумма (BYN)">
         </div>
+        <div class="grid-2">
+            <input type="text" id="fDate" placeholder="Дата">
+            <input type="tel" id="fPhone" placeholder="Номер (+375...)">
+        </div>
+        <button class="btn btn-primary" onclick="addOrder()">➕ Добавить в маршрут</button>
+    </div>
 
-        <button class="btn btn-sort" id="btnNear" onclick="sortNearest()">📍 От Ясеня: от ближнего к дальнему</button>
-        <div id="ordersList"></div>
-    </div>
-    <div class="cashbar">
-        <div class="stat"><span>Наличка</span><strong class="c-cash" id="sCash">0 BYN</strong></div>
-        <div class="stat"><span>ЕРИП</span><strong class="c-erip" id="sErip">0 BYN</strong></div>
-        <div class="stat"><span>Всего в кассе</span><strong class="c-total" id="sTotal">0 BYN</strong></div>
-        <div class="stat"><span>Осталось</span><strong id="sLeft">0 шт</strong></div>
-    </div>
+    <button class="btn btn-sort" id="btnNear" onclick="sortNearest()">📍 От Ясеня: от ближнего к дальнему</button>
+
+    <div id="ordersList"></div>
 </div>
-
-<div id="page2">
-    <iframe id="mapFrame" src="about:blank"></iframe>
-    <div id="bottomDriverPanel">
-        <div class="dp-header">
-            <div class="dp-item" id="dpItem">📦 Товар</div>
-            <div class="dp-sum" id="dpSum">0 BYN</div>
-        </div>
-        <a id="dpNav" href="#" target="_blank" style="display:block;width:100%;background:#2979ff;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-weight:800;font-size:14px;">🧭 Открыть адрес в Яндекс Картах</a>
-        <a class="dp-call" id="dpCall" href="#">📞 Позвонить</a>
-        <div class="dp-actions">
-            <button class="act-btn act-cash" onclick="finishActive('cash')">💵 Нал</button>
-            <button class="act-btn act-erip" onclick="finishActive('erip')">💳 ЕРИП</button>
-            <button class="act-btn act-cancel" onclick="finishActive('cancel')">❌ Отмена</button>
-            <button class="act-btn act-back" onclick="closePage2()">⬅ Назад</button>
-        </div>
-    </div>
+<div class="cashbar">
+    <div class="stat"><span>Наличка</span><strong class="c-cash" id="sCash">0 BYN</strong></div>
+    <div class="stat"><span>ЕРИП</span><strong class="c-erip" id="sErip">0 BYN</strong></div>
+    <div class="stat"><span>Всего в кассе</span><strong class="c-total" id="sTotal">0 BYN</strong></div>
+    <div class="stat"><span>Осталось</span><strong id="sLeft">0 шт</strong></div>
 </div>
-
 <script>
-    const DB_URL = "https://vn-reserve-default-rtdb\x2efirebaseio\x2ecom/orders.json";
-    let orders = [];
-    let activeOrderId = null;
-    const YASEN_COORDS = { lat: 53.8768, lon: 30.3121 };
+    var orders = JSON.parse(localStorage.getItem('shop_orders') || '[]');
+    var YASEN_COORDS = { lat: 53.8768, lon: 30.3121 };
     document.getElementById('fDate').value = new Date().toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit'});
 
-    async function loadOrders() {
-        try {
-            const res = await fetch(DB_URL);
-            const data = await res.json();
-            orders = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
-            renderOrders();
-        } catch (e) { console.error(e); }
-    }
-
-    async function syncOrders() {
-        renderOrders();
-        try {
-            await fetch(DB_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orders)
-            });
-        } catch (e) { alert('Ошибка связи с базой!'); }
-    }
-
-    setInterval(loadOrders, 4000);
-    loadOrders();
-
     function parseText() {
-        const text = document.getElementById('rawText').value;
+        var text = document.getElementById('rawText').value;
         if (!text.trim()) return;
-        const lines = text.split('\n');
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i], l = line.toLowerCase(), val = line.split(':').slice(1).join(':').trim();
+        var lines = text.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i], l = line.toLowerCase(), val = line.split(':').slice(1).join(':').trim();
             if (l.indexOf('товар') !== -1) document.getElementById('fItem').value = val;
             if (l.indexOf('место') !== -1 || l.indexOf('адрес') !== -1) document.getElementById('fPlace').value = val;
             if (l.indexOf('время') !== -1) document.getElementById('fTime').value = val;
@@ -148,12 +96,12 @@
             if (l.indexOf('дата') !== -1) document.getElementById('fDate').value = val;
             if (l.indexOf('номер') !== -1 || l.indexOf('тел') !== -1) document.getElementById('fPhone').value = val;
         }
-        const m = text.match(/(\+375|80)\s*\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
+        var m = text.match(/(\+375|80)\s*\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
         if (m && !document.getElementById('fPhone').value) document.getElementById('fPhone').value = m[0];
     }
 
     function addOrder() {
-        const place = document.getElementById('fPlace').value.trim();
+        var place = document.getElementById('fPlace').value.trim();
         if (!place) return alert('Укажи хотя бы Место (адрес)!');
         orders.push({
             id: Date.now(),
@@ -166,86 +114,67 @@
             dist: null,
             status: 'pending'
         });
-        syncOrders();
-        ['rawText','fItem','fPlace','fTime','fSum','fPhone'].forEach(id => document.getElementById(id).value = '');
+        saveAndRender();
+        ['rawText','fItem','fPlace','fTime','fSum','fPhone'].forEach(function(id) { document.getElementById(id).value = ''; });
     }
 
     function fetchCoords(addr) {
-        const q = addr.toLowerCase().replace('торговый центр', '').replace('тц', '').trim();
-        const url = 'https://' + 'nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent('Могилев, ' + q);
-        return fetch(url).then(r => r.json()).then(d => {
-            if (d && d.length > 0) return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon) };
+        var q = addr.toLowerCase().replace('торговый центр', '').replace('тц', '').trim();
+        var url = 'https://' + 'nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent('Могилев, ' + q);
+        return fetch(url).then(function(r) { return r.json(); }).then(function(d) {
+            if (d && d.length > 0) {
+                return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon) };
+            }
             return null;
-        }).catch(() => null);
+        }).catch(function() { return null; });
     }
 
     function calcKm(c1, c2) {
         if (!c1 || !c2) return 9999;
-        const R = 6371, dLat = (c2.lat - c1.lat) * Math.PI / 180, dLon = (c2.lon - c1.lon) * Math.PI / 180;
-        const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(c1.lat*Math.PI/180)*Math.cos(c2.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+        var R = 6371, dLat = (c2.lat - c1.lat) * Math.PI / 180, dLon = (c2.lon - c1.lon) * Math.PI / 180;
+        var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(c1.lat*Math.PI/180)*Math.cos(c2.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
         return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 10) / 10;
     }
 
     function sortNearest() {
-        if (orders.length < 2) return alert('Добавь хотя бы 2 заказа!');
-        const btn = document.getElementById('btnNear');
-        const oldText = btn.textContent;
+        if (orders.length < 2) return alert('Добавь хотя бы 2 заказа для сортировки!');
+        var btn = document.getElementById('btnNear');
+        var oldText = btn.textContent;
         btn.textContent = '⏳ Считаю от Ясеня...';
-        Promise.all(orders.map(o => fetchCoords(o.place).then(c => { o.dist = c ? calcKm(YASEN_COORDS, c) : null; }))).then(() => {
-            orders.sort((a, b) => ((a.dist !== null) ? a.dist : 9999) - ((b.dist !== null) ? b.dist : 9999));
+
+        var tasks = orders.map(function(o) {
+            return fetchCoords(o.place).then(function(c) {
+                o.dist = c ? calcKm(YASEN_COORDS, c) : null;
+            });
+        });
+
+        Promise.all(tasks).then(function() {
+            orders.sort(function(a, b) {
+                var da = (a.dist !== null) ? a.dist : 9999;
+                var db = (b.dist !== null) ? b.dist : 9999;
+                return da - db;
+            });
             btn.textContent = oldText;
-            syncOrders();
+            saveAndRender();
         });
     }
-    function openPage2(order) {
-        activeOrderId = order.id;
-        document.getElementById('dpItem').textContent = '📦 ' + order.item;
-        document.getElementById('dpSum').textContent = order.sum + ' BYN';
-        document.getElementById('dpNav').href = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + order.place);
-        const callBtn = document.getElementById('dpCall');
-        if (order.phone) {
-            callBtn.style.display = 'block';
-            callBtn.href = 'tel:' + order.phone.replace(/[^+\d]/g, '');
-            callBtn.textContent = '📞 Позвонить: ' + order.phone;
-        } else {
-            callBtn.style.display = 'none';
+
+    function setStatus(id, st) {
+        for (var i = 0; i < orders.length; i++) {
+            if (orders[i].id === id) { orders[i].status = (orders[i].status === st) ? 'pending' : st; break; }
         }
-        const osmUrl = 'https://www\x2eopenstreetmap\x2eorg/export/embed.html?bbox=30.20,53.83,30.45,53.95&layer=mapnik';
-        document.getElementById('mapFrame').src = osmUrl;
-        document.getElementById('page1').style.display = 'none';
-        document.getElementById('page2').style.display = 'flex';
+        saveAndRender();
     }
 
-        function closePage2() {
-        document.getElementById('page2').style.display = 'none';
-        document.getElementById('page1').style.display = 'block';
-        document.getElementById('mapFrame').src = 'about:blank';
-        activeOrderId = null;
-    }
+    function delOrder(id) { orders = orders.filter(function(x) { return x.id !== id; }); saveAndRender(); }
 
-    function finishActive(status) {
-        if (!activeOrderId) return;
-        for (let i = 0; i < orders.length; i++) {
-            if (orders[i].id === activeOrderId) {
-                orders[i].status = status;
-                break;
-            }
-        }
-        closePage2();
-        syncOrders();
-    }
+    function clearAll() { if (confirm('Очистить весь список заказов за смену?')) { orders = []; saveAndRender(); } }
 
-    function clearAll() {
-        if (confirm('Очистить весь список заказов за смену?')) {
-            orders = [];
-            syncOrders();
-        }
-    }
-
-    function renderOrders() {
-        const list = document.getElementById('ordersList');
+    function saveAndRender() {
+        localStorage.setItem('shop_orders', JSON.stringify(orders));
+        var list = document.getElementById('ordersList');
         list.innerHTML = '';
-        let cash = 0, erip = 0, left = 0;
+        var cash = 0, erip = 0, left = 0;
 
         for (let i = 0; i < orders.length; i++) {
             let o = orders[i];
@@ -253,13 +182,40 @@
             else if (o.status === 'erip') erip += o.sum;
             else if (o.status === 'pending') left++;
 
-            const card = document.createElement('div');
+            var card = document.createElement('div');
             card.className = 'order-item' + (o.status === 'cash' ? ' done-cash' : o.status === 'erip' ? ' done-erip' : o.status === 'cancel' ? ' canceled' : '');
-            card.onclick = function() { openPage2(o); };
 
-            const distTag = (o.dist !== null && o.dist < 9000) ? ' <small style="color:#888;font-weight:normal;">(~' + o.dist + ' км)</small>' : '';
-            card.innerHTML = '<div class="order-top"><span>#' + (i + 1) + ' • ' + o.place + distTag + '</span><span style="color:#ffcc00;">' + o.sum + ' BYN</span></div>' +
-                             '<div class="order-meta"><b>📦 ' + o.item + '</b> • ⏰ ' + o.time + '</div>';
+            var distTag = (o.dist !== null && o.dist < 9000) ? ' <small style="color:#888;font-weight:normal;">(~' + o.dist + ' км)</small>' : '';
+            var top = document.createElement('div');
+            top.className = 'order-top';
+            top.innerHTML = '<span>#' + (i + 1) + ' • ' + o.place + distTag + '</span><span style="color:#ffcc00;">' + o.sum + ' BYN</span>';
+
+            var meta = document.createElement('div');
+            meta.className = 'order-meta';
+            var navUrl = 'https://' + 'yandex.by/maps/?text=' + encodeURIComponent('Могилев, ' + o.place);
+            var callHtml = o.phone ? '<a class="btn-call" href="tel:' + o.phone.replace(/[^+\d]/g, '') + '">📞 Позвонить: ' + o.phone + '</a>' : '';
+
+            meta.innerHTML = '<div style="font-weight:bold;color:#fff;font-size:15px;">📦 ' + o.item + '</div>' +
+                             '<div>⏰ Время: <b>' + o.time + '</b> | 📅 Дата: ' + o.date + '</div>' +
+                             '<a class="btn-nav" href="' + navUrl + '" target="_blank">🧭 Открыть в Яндекс Картах</a>' +
+                             callHtml;
+
+            var actions = document.createElement('div');
+            actions.className = 'order-actions';
+            [{t:'💵 Нал',c:'act-cash',s:'cash'},{t:'💳 ЕРИП',c:'act-erip',s:'erip'},{t:'❌ Отмена',c:'act-cancel',s:'cancel'}].forEach(function(b) {
+                var btn = document.createElement('button');
+                btn.className = 'act-btn ' + b.c;
+                btn.textContent = b.t;
+                btn.onclick = function() { setStatus(o.id, b.s); };
+                actions.appendChild(btn);
+            });
+            var delBtn = document.createElement('button');
+            delBtn.className = 'act-btn act-del';
+            delBtn.textContent = '🗑';
+            delBtn.onclick = function() { delOrder(o.id); };
+            actions.appendChild(delBtn);
+
+            card.appendChild(top); card.appendChild(meta); card.appendChild(actions);
             list.appendChild(card);
         }
         document.getElementById('sCash').textContent = Math.round(cash * 100) / 100 + ' BYN';
@@ -267,6 +223,8 @@
         document.getElementById('sTotal').textContent = Math.round((cash + erip) * 100) / 100 + ' BYN';
         document.getElementById('sLeft').textContent = left + ' шт';
     }
+
+    saveAndRender();
 </script>
 </body>
 </html>
