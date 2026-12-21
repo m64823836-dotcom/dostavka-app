@@ -92,6 +92,7 @@
             <div class="dp-item" id="dpItem">📦 Товар</div>
             <div class="dp-sum" id="dpSum">0 BYN</div>
         </div>
+        <a id="dpNav" href="#" target="_blank" style="display:block;width:100%;background:#2979ff;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-weight:800;font-size:14px;">🧭 Открыть адрес в Яндекс Картах</a>
         <a class="dp-call" id="dpCall" href="#">📞 Позвонить</a>
         <div class="dp-actions">
             <button class="act-btn act-cash" onclick="finishActive('cash')">💵 Нал</button>
@@ -101,6 +102,7 @@
         </div>
     </div>
 </div>
+
 <script>
     const DB_URL = "https://vn-reserve-default-rtdb\x2efirebaseio\x2ecom/orders.json";
     let orders = [];
@@ -195,10 +197,11 @@
             syncOrders();
         });
     }
-function openPage2(order) {
+    function openPage2(order) {
         activeOrderId = order.id;
         document.getElementById('dpItem').textContent = '📦 ' + order.item;
         document.getElementById('dpSum').textContent = order.sum + ' BYN';
+        document.getElementById('dpNav').href = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + order.place);
         const callBtn = document.getElementById('dpCall');
         if (order.phone) {
             callBtn.style.display = 'block';
@@ -207,13 +210,12 @@ function openPage2(order) {
         } else {
             callBtn.style.display = 'none';
         }
-        const yandexUrl = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + order.place);
         const osmUrl = 'https://www\x2eopenstreetmap\x2eorg/export/embed.html?bbox=30.20,53.83,30.45,53.95&layer=mapnik';
         document.getElementById('mapFrame').src = osmUrl;
-        window.open(yandexUrl, '_blank');
         document.getElementById('page1').style.display = 'none';
         document.getElementById('page2').style.display = 'flex';
     }
+
         function closePage2() {
         document.getElementById('page2').style.display = 'none';
         document.getElementById('page1').style.display = 'block';
