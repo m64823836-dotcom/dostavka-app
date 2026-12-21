@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Маршрут и Касса</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -84,7 +85,7 @@
 
     async function loadOrders() {
         try {
-            const res = await fetch(DB_URL);
+            const res = await fetch(DB_URL + '?t=' + Date.now());
             const data = await res.json();
             orders = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
             renderOrders();
@@ -148,12 +149,11 @@
             .replace(/торговый центр|тц|ул\.|улица|пер\.|переулок|пр-т|проспект/g, '')
             .trim();
         try {
-            const url = 'https://photon\x2ekomoot\x2eio/api/?limit=1&lat=53.89&lon=30.33&q=' + encodeURIComponent('Могилев ' + q);
+            const url = 'https://nominatim\x2eopenstreetmap\x2eorg/search?format=json&limit=1&viewbox=30.15,53.98,30.50,53.80&bounded=1&q=' + encodeURIComponent('Могилев, ' + q);
             const res = await fetch(url);
             const data = await res.json();
-            if (data && data.features && data.features.length > 0) {
-                const coords = data.features[0].geometry.coordinates;
-                return { lat: coords[1], lon: coords[0] };
+            if (data && data.length > 0) {
+                return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
             }
         } catch (e) {}
         return null;
@@ -224,7 +224,8 @@
 
             const meta = document.createElement('div');
             meta.className = 'order-meta';
-            const navUrl = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + o.place);
+            const cleanPlace = o.place.replace(/могил[её]в[,]?\s*/gi, '').trim();
+            const navUrl = 'https://yandex\x2eby/maps/?text=' + encodeURIComponent('Могилев, ' + cleanPlace);
             const callHtml = o.phone ? '<a class="btn-call" href="tel:' + o.phone.replace(/[^+\d]/g, '') + '">📞 Позвонить: ' + o.phone + '</a>' : '';
 
             meta.innerHTML = '<div style="font-weight:bold;color:#fff;font-size:15px;">📦 ' + o.item + '</div>' +
