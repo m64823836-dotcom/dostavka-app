@@ -142,13 +142,21 @@
         ['rawText','fItem','fPlace','fTime','fSum','fPhone'].forEach(id => document.getElementById(id).value = '');
     }
 
-    function fetchCoords(addr) {
-        const q = addr.toLowerCase().replace('торговый центр', '').replace('тц', '').trim();
-        const url = 'https://nominatim\x2eopenstreetmap\x2eorg/search?format=json&limit=1&q=' + encodeURIComponent('Могилев, ' + q);
-        return fetch(url).then(r => r.json()).then(d => {
-            if (d && d.length > 0) return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon) };
-            return null;
-        }).catch(() => null);
+    async function fetchCoords(addr) {
+        let q = addr.toLowerCase()
+            .replace(/могил[её]в[,]?\s*/g, '')
+            .replace(/торговый центр|тц|ул\.|улица|пер\.|переулок|пр-т|проспект/g, '')
+            .trim();
+        try {
+            const url = 'https://photon\x2ekomoot\x2eio/api/?limit=1&lat=53.89&lon=30.33&q=' + encodeURIComponent('Могилев ' + q);
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data && data.features && data.features.length > 0) {
+                const coords = data.features[0].geometry.coordinates;
+                return { lat: coords[1], lon: coords[0] };
+            }
+        } catch (e) {}
+        return null;
     }
 
     function calcKm(c1, c2) {
