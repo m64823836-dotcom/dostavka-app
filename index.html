@@ -84,20 +84,66 @@
  function parseText() {
  var text = document.getElementById('rawText').value;
  if (!text.trim()) return;
- var lines = text.split('\n');
+
+ var item = '', place = '', time = '', sum = '', date = '', phone = '';
+ var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+ var freeLines = [];
+
  for (var i = 0; i < lines.length; i++) {
- var line = lines[i], l = line.toLowerCase(), val = line.split(':').slice(1).join(':').trim();
- if (l.indexOf('товар') !== -1) document.getElementById('fItem').value = val;
- if (l.indexOf('место') !== -1 || l.indexOf('адрес') !== -1) document.getElementById('fPlace').value = val;
- if (l.indexOf('время') !== -1) document.getElementById('fTime').value = val;
- if (l.indexOf('сумма') !== -1 || l.indexOf('цена') !== -1) {
- document.getElementById('fSum').value = val.replace(/[^0-9.,]/g, '').replace(',', '.');
+ var line = lines[i];
+ if (line.indexOf(':') !== -1 && !/^\d{1,2}:\d{2}/.test(line)) {
+ var key = line.split(':')[0].toLowerCase();
+ var val = line.split(':').slice(1).join(':').trim();
+ if (key.indexOf('товар') !== -1) { item = val; continue; }
+ if (key.indexOf('место') !== -1 || key.indexOf('адрес') !== -1) { place = val; continue; }
+ if (key.indexOf('время') !== -1) { time = val; continue; }
+ if (key.indexOf('сумма') !== -1 || key.indexOf('цена') !== -1) { sum = val.replace(/[^0-9.,]/g, '').replace(',', '.'); continue; }
+ if (key.indexOf('дата') !== -1) { date = val; continue; }
+ if (key.indexOf('номер') !== -1 || key.indexOf('тел') !== -1) { phone = val; continue; }
  }
- if (l.indexOf('дата') !== -1) document.getElementById('fDate').value = val;
- if (l.indexOf('номер') !== -1 || l.indexOf('тел') !== -1) document.getElementById('fPhone').value = val;
+ freeLines.push(line);
  }
+
  var m = text.match(/(\+375|80)\s*\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
- if (m && !document.getElementById('fPhone').value) document.getElementById('fPhone').value = m[0];
+ if (m && !phone) phone = m[0];
+ var itemWords = ['картридж', 'жижа', 'жидкость', 'испар', 'испаритель', 'под', 'pod', 'xros', 'иксрос', 'charon', 'чарон', 'pasito', 'пасито', 'aegis', 'аегис', 'vaporesso', 'voopoo', 'brusko', 'бруско', 'одноразк', 'hqd', 'elf', 'бак', 'койл', 'вата', 'соль', '0.4', '0.6', '0.7', '0.8', '1.0', '1.2'];
+ var placeWords = ['театр', 'тц', 'ул', 'улица', 'пр', 'проспект', 'пер', 'переулок', 'бульвар', 'площадь', 'пл', 'атриум', 'грин', 'парк', 'сити', 'ясень', 'цум', 'гиппо', 'евроопт', 'вокзал', 'остановка', 'возле', 'около', 'рядом', 'дом', 'д.', 'кв'];
+ var rest = [];
+
+ for (var j = 0; j < freeLines.length; j++) {
+ var s = freeLines[j];
+ if (phone && s.replace(/\s+/g, '') === phone.replace(/\s+/g, '')) continue;
+
+ var tMatch = s.match(/^(?:в\s*)?([01]?\d|2[0-3])[:.-]([0-5]\d)$/i);
+ if (tMatch && !time) { time = tMatch[1].padStart(2, '0') + ':' + tMatch[2]; continue; }
+
+ var sMatch = s.match(/^(\d+(?:[.,]\d{1,2})?)\s*(?:р|руб|byn)?\.?$/i);
+ if (sMatch && !sum) { sum = sMatch[1].replace(',', '.'); continue; }
+
+ var dMatch = s.match(/^(\d{2}\.\d{2}(?:\.\d{2,4})?)$/);
+ if (dMatch && !date) { date = dMatch[1]; continue; }
+
+ rest.push(s);
+ }
+
+ for (var k = 0; k < rest.length; k++) {
+ var c = rest[k], cLow = c.toLowerCase();
+ var isItem = itemWords.some(function(w) { return cLow.indexOf(w) !== -1; });
+ var isPlace = placeWords.some(function(w) { return cLow.indexOf(w) !== -1; });
+
+ if (isItem && !item) item = c;
+ else if (isPlace && !place) place = c;
+ else if (!item) item = c;
+ else if (!place) place = c;
+ else place += ', ' + c;
+ }
+
+ if (item) document.getElementById('fItem').value = item;
+ if (place) document.getElementById('fPlace').value = place;
+ if (time) document.getElementById('fTime').value = time;
+ if (sum) document.getElementById('fSum').value = sum;
+ if (date) document.getElementById('fDate').value = date;
+ if (phone) document.getElementById('fPhone').value = phone;
  }
 
  function addOrder() {
@@ -227,4 +273,4 @@
  saveAndRender();
 </script>
 </body>
-</html> 
+</html>
