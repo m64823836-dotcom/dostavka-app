@@ -131,10 +131,15 @@
 
     function fetchCoords(addr) {
         var q = addr.toLowerCase().replace(/могил[её]в[,]?\s*/g, '').replace('торговый центр', '').replace('тц', '').trim();
-        var url = 'https://nominatim\x2eopenstreetmap\x2eorg/search?format=json&limit=1&q=' + encodeURIComponent('Могилев, ' + q);
+        var url = 'https://photon\x2ekomoot\x2eio/api/?limit=5&lat=53.89&lon=30.33&q=' + encodeURIComponent('Могилев ' + q);
         return fetch(url).then(function(r) { return r.json(); }).then(function(d) {
-            if (d && d.length > 0) {
-                return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon) };
+            if (d && d.features) {
+                for (var i = 0; i < d.features.length; i++) {
+                    var c = d.features[i].geometry.coordinates;
+                    if (c[1] > 53.80 && c[1] < 53.98 && c[0] > 30.15 && c[0] < 30.50) {
+                        return { lat: c[1], lon: c[0] };
+                    }
+                }
             }
             return null;
         }).catch(function() { return null; });
