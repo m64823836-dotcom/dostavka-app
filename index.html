@@ -53,7 +53,7 @@
  <h3>📋 Быстрая вставка заказа</h3>
  <textarea id="rawText" rows="3" placeholder="Вставь сообщение от клиента сюда (Товар, Место, Время, Сумма, Дата, Номер)..."></textarea>
  <button class="btn btn-secondary" onclick="parseText()">✨ Распознать по полям</button>
- <input type="text" id="fItem" placeholder="Товар (например: Картридж 0.6)">
+ <textarea id="fItem" rows="3" placeholder="Товар (например: Картридж 0.6)"></textarea>
  <input type="text" id="fPlace" placeholder="Место (например: Атриум или Грин)">
  <div class="grid-2">
  <input type="text" id="fTime" placeholder="Время (напр. 17:00)">
@@ -94,7 +94,7 @@
  if (line.indexOf(':') !== -1 && !/^\d{1,2}:\d{2}/.test(line)) {
  var key = line.split(':')[0].toLowerCase();
  var val = line.split(':').slice(1).join(':').trim();
- if (key.indexOf('товар') !== -1) { item = val; continue; }
+ if (key.indexOf('товар') !== -1) { item = item ? item + '\n' + val : val; continue; }
  if (key.indexOf('место') !== -1 || key.indexOf('адрес') !== -1) { place = val; continue; }
  if (key.indexOf('время') !== -1) { time = val; continue; }
  if (key.indexOf('сумма') !== -1 || key.indexOf('цена') !== -1) { sum = val.replace(/[^0-9.,]/g, '').replace(',', '.'); continue; }
@@ -106,7 +106,7 @@
 
  var m = text.match(/(\+375|80)\s*\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
  if (m && !phone) phone = m[0];
-  var itemWords = ['картридж', 'жижа', 'жидкость', 'испар', 'испаритель', 'под', 'pod', 'xros', 'иксрос', 'charon', 'чарон', 'pasito', 'пасито', 'aegis', 'аегис', 'vaporesso', 'voopoo', 'brusko', 'бруско', 'одноразк', 'hqd', 'elf', 'бак', 'койл', 'вата', 'соль', '0.4', '0.6', '0.7', '0.8', '1.0', '1.2'];
+ var itemWords = ['картридж', 'жижа', 'жидкость', 'испар', 'испаритель', 'под', 'pod', 'xros', 'иксрос', 'charon', 'чарон', 'pasito', 'пасито', 'aegis', 'аегис', 'vaporesso', 'voopoo', 'brusko', 'бруско', 'одноразк', 'hqd', 'elf', 'бак', 'койл', 'вата', 'соль', '0.4', '0.6', '0.7', '0.8', '1.0', '1.2'];
  var placeWords = ['театр', 'тц', 'ул', 'улица', 'пр', 'проспект', 'пер', 'переулок', 'бульвар', 'площадь', 'пл', 'атриум', 'грин', 'парк', 'сити', 'ясень', 'цум', 'гиппо', 'евроопт', 'вокзал', 'остановка', 'возле', 'около', 'рядом', 'дом', 'д.', 'кв'];
  var rest = [];
 
@@ -131,11 +131,10 @@
  var isItem = itemWords.some(function(w) { return cLow.indexOf(w) !== -1; });
  var isPlace = placeWords.some(function(w) { return cLow.indexOf(w) !== -1; });
 
- if (isItem && !item) item = c;
- else if (isPlace && !place) place = c;
- else if (!item) item = c;
- else if (!place) place = c;
- else place += ', ' + c;
+ if (isPlace && !place) place = c;
+ else if (isItem) item = item ? item + '\n' + c : c;
+ else if (!place && k === rest.length - 1 && item) place = c;
+ else item = item ? item + '\n' + c : c;
  }
 
  if (item) document.getElementById('fItem').value = item;
@@ -241,7 +240,7 @@
  var navUrl = 'https://' + 'yandex.by/maps/?text=' + encodeURIComponent('Могилев, ' + o.place);
  var callHtml = o.phone ? '<a class="btn-call" href="tel:' + o.phone.replace(/[^+\d]/g, '') + '">📞 Позвонить: ' + o.phone + '</a>' : '';
 
- meta.innerHTML = '<div style="font-weight:bold;color:#fff;font-size:15px;">📦 ' + o.item + '</div>' +
+ meta.innerHTML = '<div style="font-weight:bold;color:#fff;font-size:15px;white-space:pre-line;">📦 ' + o.item + '</div>' +
  '<div>⏰ Время: <b>' + o.time + '</b> | 📅 Дата: ' + o.date + '</div>' +
  '<a class="btn-nav" href="' + navUrl + '" target="_blank">🧭 Открыть в Яндекс Картах</a>' +
  callHtml;
